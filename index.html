@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ኸሊል ነስሮ - አረብያን መጅሊስ</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+
+    <style>
+        :root { --primary: #0A192F; --gold: #D4AF37; --white: #FFFFFF; --gray: #f4f4f4; --success: #27ae60; --danger: #e63946; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gray); margin: 0; padding-bottom: 70px; overflow-x: hidden; }
+        
+        /* Header */
+        header { background: var(--primary); color: var(--gold); padding: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .back-nav { position: absolute; left: 15px; top: 25px; color: var(--gold); cursor: pointer; font-size: 1.2rem; }
+
+        /* Pages */
+        .page { display: none; padding: 15px; animation: fadeIn 0.3s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Menu Grid */
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 10px; }
+        .menu-item { background: var(--primary); color: var(--white); padding: 25px 10px; border-radius: 15px; text-align: center; cursor: pointer; border: 2px solid var(--gold); transition: 0.3s; }
+        .menu-item i { display: block; font-size: 2rem; margin-bottom: 10px; color: var(--gold); }
+
+        /* Full Screen Selection */
+        .selection-overlay { background: var(--primary); min-height: 100vh; color: white; padding: 20px; text-align: center; }
+        .number-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 30px; }
+        .num-box { background: var(--gold); color: var(--primary); padding: 25px; border-radius: 10px; font-size: 1.5rem; font-weight: bold; cursor: pointer; }
+
+        /* Details Card */
+        .detail-card { background: white; color: #333; padding: 20px; border-radius: 15px; margin-top: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); text-align: left; }
+        .detail-card h3 { color: var(--primary); border-bottom: 2px solid var(--gold); padding-bottom: 10px; }
+        .order-btn { background: var(--success); color: white; padding: 15px; width: 100%; border: none; border-radius: 10px; font-size: 1.2rem; margin-top: 20px; cursor: pointer; }
+
+        /* Chat UI */
+        .chat-container { height: 60vh; overflow-y: auto; background: white; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+        .msg { margin-bottom: 10px; padding: 10px; border-radius: 8px; max-width: 80%; }
+        .msg.sent { background: #dcf8c6; margin-left: auto; }
+        .msg.received { background: #eee; }
+        .chat-input-area { display: flex; gap: 5px; }
+        .chat-input-area input { flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+
+        /* Navigation Bottom */
+        nav { position: fixed; bottom: 0; width: 100%; background: var(--primary); display: flex; justify-content: space-around; padding: 12px 0; border-top: 2px solid var(--gold); z-index: 1000; }
+        nav div { color: var(--white); text-align: center; font-size: 0.8rem; cursor: pointer; }
+        nav div i { display: block; font-size: 1.4rem; margin-bottom: 3px; }
+        .nav-active { color: var(--gold); }
+
+        /* Admin/Zidan Controls */
+        .admin-card { background: white; color: #333; padding: 15px; border-radius: 10px; margin-bottom: 15px; border-left: 5px solid var(--gold); }
+        .report-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-box { background: var(--primary); color: var(--gold); padding: 10px; border-radius: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="back-nav" onclick="goBack()"><i class="fas fa-arrow-left"></i></div>
+    <h2 id="headerTitle">ኸሊል ነስሮ</h2>
+</header>
+
+<div id="homePage" class="page active">
+    <div class="menu-grid">
+        <div class="menu-item" onclick="openCategory('ፍራሽ')"><i class="fas fa-bed"></i>ፍራሽ</div>
+        <div class="menu-item" onclick="openCategory('ምንጣፍ')"><i class="fas fa-rug"></i>ምንጣፍ</div>
+        <div class="menu-item" onclick="openCategory('ብርድልብስ')"><i class="fas fa-blanket"></i>ብርድልብስ</div>
+        <div class="menu-item" onclick="openCategory('ኮምፈርት')"><i class="fas fa-couch"></i>ኮምፈርት</div>
+        <div class="menu-item" onclick="openCategory('አልጋ ልብስ')"><i class="fas fa-mattress-pillow"></i>አልጋ ልብስ</div>
+        <div class="menu-item" onclick="openCategory('ፎጣ')"><i class="fas fa-scroll"></i>ፎጣ</div>
+        <div class="menu-item" onclick="openCategory('አንሶላ')"><i class="fas fa-sheet-plastic"></i>አንሶላ</div>
+        <div class="menu-item" onclick="openCategory('ቡሽ')"><i class="fas fa-box"></i>ቡሽ</div>
+        <div class="menu-item" onclick="openCategory('መጋረጃ')"><i class="fas fa-person-booth"></i>መጋረጃ</div>
+        <div class="menu-item" onclick="openCategory('ትራስ')"><i class="fas fa-pillow"></i>ትራስ</div>
+        <div class="menu-item" onclick="openCategory('ትራስ ጨርቅ')"><i class="fas fa-shirt"></i>ትራስ ጨርቅ</div>
+        <div class="menu-item" onclick="openCategory('መጋረጃ መስቀያ')"><i class="fas fa-border-all"></i>መጋረጃ መስቀያ</div>
+        <div class="menu-item" onclick="openCategory('ወለል')"><i class="fas fa-layer-group"></i>ወለል</div>
+        <div class="menu-item" onclick="openCategory('ሸራ')"><i class="fas fa-tent"></i>ሸራ</div>
+        <div class="menu-item" onclick="openCategory('መጋረጃ ማሰሪያ')"><i class="fas fa-ribbon"></i>መጋረጃ ማሰሪያ</div>
+        <div class="menu-item" onclick="openCategory('መስገጃ')"><i class="fas fa-kaaba"></i>መስገጃ</div>
+    </div>
+</div>
+
+<div id="categoryPage" class="page">
+    <div class="selection-overlay">
+        <h2 id="catNameDisplay"></h2>
+        <div id="numberGrid" class="number-grid"></div>
+    </div>
+</div>
+
+<div id="detailPage" class="page">
+    <div id="detailContent"></div>
+</div>
+
+<div id="zidanPage" class="page">
+    <h3>የዚዳን ማዕከል</h3>
+    <div id="zidanCategoryList" class="menu-grid"></div>
+</div>
+
+<div id="adminPage" class="page">
+    <div class="report-summary">
+        <div class="stat-box">እለታዊ<br><b id="dailySum">0</b></div>
+        <div class="stat-box">ወርሃዊ<br><b id="monthlySum">0</b></div>
+        <div class="stat-box">አመታዊ<br><b id="yearlySum">0</b></div>
+    </div>
+    <div id="adminInbox"></div>
+</div>
+
+<div id="chatPage" class="page">
+    <div style="display:flex; justify-content: space-around; margin-bottom:10px;">
+        <button onclick="switchChat('public')" id="btnPub">Public</button>
+        <button onclick="switchChat('private')" id="btnPriv">Private</button>
+    </div>
+    <div id="chatBox" class="chat-container"></div>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="መልእክት ይጻፉ...">
+        <button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+        <input type="file" id="fileInput" style="display:none" onchange="uploadFile()">
+        <button onclick="document.getElementById('fileInput').click()"><i class="fas fa-image"></i></button>
+    </div>
+</div>
+
+<nav>
+    <div onclick="showPage('homePage')" class="nav-active"><i class="fas fa-home"></i>Home</div>
+    <div onclick="showPage('chatPage')"><i class="fas fa-comments"></i>Chat</div>
+    <div onclick="enterZidan()"><i class="fas fa-user-edit"></i>ዚዳን</div>
+    <div onclick="enterAdmin()"><i class="fas fa-user-shield"></i>አድሚን</div>
+</nav>
+
+<script>
+    // Firebase Config - ያንተን መረጃ እዚህ ተካው
+    const firebaseConfig = {
+        apiKey: "AIzaSyCR0jFmZZRh-YELRFeWFzLzZDe7VXiyge4",
+        authDomain: "kelil-nesro-shop-2d67b.firebaseapp.com",
+        databaseURL: "https://kelil-nesro-shop-2d67b-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "kelil-nesro-shop-2d67b",
+        storageBucket: "kelil-nesro-shop-2d67b.firebasestorage.app",
+        messagingSenderId: "624822189907",
+        appId: "1:624822189907:web:d59b4333399051cc406ba6"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Data Structure
+    const products = {
+        "ፍራሽ": [
+            {m: "150", t: "24ቁ1", p: 9000}, {m: "150", t: "24", p: 7800}, {m: "120", t: "24", p: 8000},
+            {m: "120", t: "20", p: 5700}, {m: "120", t: "20", p: 5400}, {m: "120", t: "16", p: 4800},
+            {m: "120", t: "18", p: 4200}, {m: "120", t: "12", p: 4200}, {m: "120", t: "12", p: 4500},
+            {m: "100", t: "12", p: 3700}, {m: "90", t: "12", p: 3400}, {m: "100", t: "12", p: 2600},
+            {m: "90", t: "12", p: 2300}, {m: "70", t: "12", p: 2900}, {m: "70", t: "8", p: 2200},
+            {m: "70", t: "8", p: 2000}, {m: "60", t: "8", p: 800}
+        ],
+        "ምንጣፍ": [
+            {m: "2x4", t: "-", p: 9000}, {m: "2x3", t: "-", p: 8000}, {m: "160", t: "-", p: 5000}, {m: "140", t: "-", p: 4000}, {m: "ፈር", t: "-", p: 2500}
+        ],
+        "ብርድልብስ": [{m: "9 ኪሎ", t: "-", p: 4500}, {m: "12 ኪሎ", t: "-", p: 5500}, {m: "-", t: "-", p: 1500}],
+        "ኮምፈርት": [{p: 4000}, {p: 3200}, {p: 2900}, {p: 2300}, {p: 1800}],
+        "አልጋ ልብስ": [{p: 2200}, {p: 2000}],
+        "ፎጣ": [{p: 2500}, {p: 1000}, {p: 800}],
+        "አንሶላ": [{p: 1500}, {p: 800}],
+        "ቡሽ": [{p: 1100}, {p: 800}, {p: 750}, {p: 650}, {p: 400}],
+        "መጋረጃ": [{m: "4ሜ", p: 3800}, {m: "3.5ሜ", p: 3300}, {m: "3ሜ", p: 3000}, {m: "2.5ሜ", p: 2600}, {m: "2ሜ", p: 2200}],
+        "ትራስ": [{p: 230}, {p: 180}],
+        "ትራስ ጨርቅ": [{p: 250}, {p: 200}],
+        "መጋረጃ መስቀያ": [{m: "ቱቦ", p: 500}, {m: "አልሙኒየም", p: 300}, {m: "ዘንግ", p: 100}],
+        "ወለል": [{m: "በሜትር", p: 285}, {m: "በሜትር", p: 190}],
+        "ሸራ": [{m: "በሜትር", p: 135}, {m: "በሜትር", p: 95}],
+        "መጋረጃ ማሰሪያ": [{p: 600}, {p: 300}],
+        "መስገጃ": [{p: 900}, {p: 1300}]
+    };
+
+    let currentPage = 'homePage';
+    let historyStack = ['homePage'];
+    let currentChatMode = 'public';
+
+    // Navigation Logic
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        if (historyStack[historyStack.length-1] !== pageId) historyStack.push(pageId);
+        
+        // Update Bottom Nav UI
+        document.querySelectorAll('nav div').forEach(d => d.classList.remove('nav-active'));
+        if (pageId === 'homePage') document.querySelector('nav div:nth-child(1)').classList.add('nav-active');
+        if (pageId === 'chatPage') document.querySelector('nav div:nth-child(2)').classList.add('nav-active');
+    }
+
+    function goBack() {
+        if (historyStack.length > 1) {
+            historyStack.pop();
+            let prev = historyStack[historyStack.length - 1];
+            showPage(prev);
+        }
+    }
+
+    // Category Display
+    function openCategory(cat) {
+        document.getElementById('catNameDisplay').innerText = cat;
+        const grid = document.getElementById('numberGrid');
+        grid.innerHTML = '';
+        products[cat].forEach((item, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'num-box';
+            btn.innerText = index + 1;
+            btn.onclick = () => showDetail(cat, index);
+            grid.appendChild(btn);
+        });
+        showPage('categoryPage');
+    }
+
+    function showDetail(cat, idx) {
+        const item = products[cat][idx];
+        const content = document.getElementById('detailContent');
+        content.innerHTML = `
+            <div class="detail-card">
+                <h3>${cat} - ኮድ ${idx + 1}</h3>
+                <p><b>ዋጋ:</b> ${item.p} ብር</p>
+                ${item.m ? `<p><b>ሜትር:</b> ${item.m}</p>` : ''}
+                ${item.t ? `<p><b>ቲክነስ (ቲ):</b> ${item.t}</p>` : ''}
+                <button class="order-btn" onclick="placeOrder('${cat}', ${idx})">ትእዛዝ (OK)</button>
+            </div>
+        `;
+        showPage('detailPage');
+    }
+
+    // Order Logic
+    function placeOrder(cat, idx) {
+        alert("ትእዛዝ ተልኳል! ቻት ላይ ያረጋግጡ።");
+        db.ref('orders').push({
+            item: cat,
+            code: idx + 1,
+            time: Date.now(),
+            status: 'unseen'
+        });
+        sendChat(`ትእዛዝ: ${cat} ኮድ ${idx + 1} ተመርጧል (OK)`);
+    }
+
+    // Zidan & Admin Entry
+    function enterZidan() {
+        let pin = prompt("የዚዳን PIN ያስገቡ:");
+        if (pin === "1234") { // ለምሳሌ
+            renderZidanList();
+            showPage('zidanPage');
+        }
+    }
+
+    function enterAdmin() {
+        let pin = prompt("የአድሚን PIN ያስገቡ:");
+        if (pin === "3344") {
+            loadAdminData();
+            showPage('adminPage');
+        }
+    }
+
+    function renderZidanList() {
+        const list = document.getElementById('zidanCategoryList');
+        list.innerHTML = '';
+        Object.keys(products).forEach(cat => {
+            const div = document.createElement('div');
+            div.className = 'menu-item';
+            div.innerHTML = `<b>${cat}</b>`;
+            div.onclick = () => openZidanCodes(cat);
+            list.appendChild(div);
+        });
+    }
+
+    function openZidanCodes(cat) {
+        const grid = document.getElementById('numberGrid');
+        grid.innerHTML = '';
+        products[cat].forEach((item, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'num-box';
+            btn.innerHTML = `${index+1}<br><small style="font-size:10px">ተሽጧል</small>`;
+            btn.onclick = () => zidanSell(cat, index);
+            grid.appendChild(btn);
+        });
+        showPage('categoryPage');
+    }
+
+    function zidanSell(cat, idx) {
+        let finalPrice = prompt("የተሸጠበትን ዋጋ ያስገቡ:", products[cat][idx].p);
+        if (finalPrice) {
+            db.ref('reports').push({
+                cat: cat,
+                code: idx + 1,
+                price: parseInt(finalPrice),
+                zidanPrice: parseInt(finalPrice),
+                originalPrice: products[cat][idx].p,
+                status: 'pending',
+                timestamp: Date.now(),
+                date: new Date().toLocaleDateString()
+            });
+            alert("ሪፖርት ለአድሚን ተልኳል!");
+        }
+    }
+
+    // Admin Backend
+    function loadAdminData() {
+        db.ref('reports').on('value', snapshot => {
+            const data = snapshot.val();
+            const inbox = document.getElementById('adminInbox');
+            inbox.innerHTML = '';
+            let dSum = 0, mSum = 0, ySum = 0;
+            const now = new Date();
+
+            for (let id in data) {
+                const r = data[id];
+                const rDate = new Date(r.timestamp);
+                
+                if (r.status === 'approved') {
+                    if (rDate.toDateString() === now.toDateString()) dSum += r.price;
+                    if (rDate.getMonth() === now.getMonth()) mSum += r.price;
+                    if (rDate.getFullYear() === now.getFullYear()) ySum += r.price;
+                }
+
+                if (r.status === 'pending') {
+                    inbox.innerHTML += `
+                        <div class="admin-card">
+                            <b>${r.cat} ኮድ ${r.code}</b><br>
+                            ዋጋ: ${r.price} (ዋና: ${r.originalPrice})<br>
+                            <button onclick="approveReport('${id}')" style="background:green;color:white;border:none;padding:5px 10px;border-radius:5px">አጽድቅ</button>
+                            <button onclick="deleteRequest('${id}')" style="background:red;color:white;border:none;padding:5px 10px;border-radius:5px">ሰርዝ</button>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('dailySum').innerText = dSum;
+            document.getElementById('monthlySum').innerText = mSum;
+            document.getElementById('yearlySum').innerText = ySum;
+        });
+    }
+
+    function approveReport(id) {
+        db.ref('reports/' + id).update({ status: 'approved' });
+    }
+
+    function deleteRequest(id) {
+        if(confirm("ይህ ሪፖርት ይሰረዝ? (ለዚዳን ጥያቄ ይደርሰዋል)")) {
+            db.ref('reports/' + id).update({ status: 'delete_pending' });
+        }
+    }
+
+    // Chat System
+    function switchChat(mode) {
+        currentChatMode = mode;
+        document.getElementById('btnPub').className = mode === 'public' ? 'nav-active' : '';
+        document.getElementById('btnPriv').className = mode === 'private' ? 'nav-active' : '';
+        loadMessages();
+    }
+
+    function sendChat(customMsg = null) {
+        const text = customMsg || document.getElementById('chatInput').value;
+        if (!text) return;
+        db.ref('chats/' + currentChatMode).push({
+            msg: text,
+            time: Date.now(),
+            type: 'text'
+        });
+        document.getElementById('chatInput').value = '';
+    }
+
+    function loadMessages() {
+        db.ref('chats/' + currentChatMode).limitToLast(20).on('value', snapshot => {
+            const box = document.getElementById('chatBox');
+            box.innerHTML = '';
+            snapshot.forEach(snap => {
+                const m = snap.val();
+                const div = document.createElement('div');
+                div.className = 'msg received';
+                if (m.type === 'image') {
+                    div.innerHTML = `<img src="${m.url}" style="max-width:200px; border-radius:5px"><br><small>${new Date(m.time).toLocaleTimeString()}</small>`;
+                } else {
+                    div.innerHTML = `${m.msg}<br><small style="font-size:10px">${new Date(m.time).toLocaleTimeString()}</small>`;
+                }
+                box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+        });
+    }
+
+    function uploadFile() {
+        const file = document.getElementById('fileInput').files[0];
+        if (!file) return;
+        // እዚህ ጋር የFirebase Storage መጠቀሚያ ኮድ ይገባል
+        // ለሙከራ እንዲመች በጽሁፍ ብቻ እንለፈው
+        alert("ምስል በመላክ ላይ... (Firebase Storage Config ያስፈልገዋል)");
+        // ለጊዜው ምስል መላላክ የሚሰራው URL በቀጥታ ሲቀመጥ ነው
+    }
+
+    // Initial load
+    loadMessages();
+</script>
+
+</body>
+</html>
